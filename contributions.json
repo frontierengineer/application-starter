@@ -7,14 +7,21 @@
     "panels": [{
       "id": "main",
       "title": "Starter",
+      "description": "Says hello",
       "icon": [{ "d": "M4 4h16v16H4z", "kind": "outline" }],
       "minWidth": 240,
       "minHeight": 160
     }],
+    "deckPresets": [{
+      "id": "starter",
+      "title": "Starter",
+      "description": "The panel alone, filling the deck.",
+      "layout": { "stack": ["main"] }
+    }],
     "actions": [{
       "id": "say-hello",
       "title": "Say hello",
-      "description": "Keeps a new greeting in the store and brings its panel forward."
+      "description": "Keeps a new greeting in the store. Every panel that shows it changes at once."
     }]
   },
   "host": {

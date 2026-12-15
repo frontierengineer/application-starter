@@ -5,9 +5,16 @@ export const registration = {
     main: {
       async mount(context) {
         const heading = document.createElement('h1');
+        document.body.style.padding = 'var(--frontier-space-4)';
         document.body.append(heading);
-        const greeting = await context.methods.call<{ text: string }>(context.applicationId, 'greeting', {});
-        heading.textContent = greeting.ok ? greeting.value.text : greeting.message;
+        const show = async (): Promise<void> => {
+          const greeting = await context.methods.call<{ text: string }>(context.applicationId, 'greeting', {});
+          heading.textContent = greeting.ok ? greeting.value.text : greeting.message;
+          // Just after a reload the host part may still be starting, so it is asked again.
+          if (!greeting.ok && greeting.unavailable) setTimeout(show, 1_000);
+        };
+        context.store.watch('greeting', show);
+        await show();
       },
     },
   },

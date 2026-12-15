@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import type { ActionContext, Contributions, MethodCallContext, OpenRequest } from '../../application';
+import type { ActionContext, Contributions, MethodCallContext, OpenRequest, PanelContext } from '../../application';
 import { registration as host } from '../host.ts';
 import { registration as surface } from '../surface.ts';
 
@@ -50,6 +50,25 @@ test('Say hello keeps the greeting where the deck has no target to open the pane
   const { method, action } = frontier('no target');
   assert.equal(await surface.actions['say-hello'].run(action), undefined);
   assert.deepEqual(await host.methods.greeting.call(method), { text: 'Hello again from Starter.' });
+});
+
+test('the panel asks again while the host part is starting, and shows a new greeting as soon as it is kept', async () => {
+  const heading = { textContent: '' };
+  Object.assign(globalThis, { document: { createElement: () => heading, body: { style: {}, append: () => undefined } } });
+  const answers: unknown[] = [{ ok: false, unavailable: true, message: 'Starter is not ready.' }, { ok: true, value: { text: 'Hello.' } }, { ok: true, value: { text: 'Hello again.' } }];
+  let changed = (): void => undefined;
+  const context = {
+    applicationId: contributions.id,
+    methods: { call: async () => answers.shift() },
+    store: { watch: (_key: string, heard: () => void) => { changed = heard; } },
+  } as unknown as PanelContext;
+  await surface.panels.main.mount(context);
+  assert.equal(heading.textContent, 'Starter is not ready.');
+  await new Promise((resolve) => setTimeout(resolve, 1_100));
+  assert.equal(heading.textContent, 'Hello.');
+  changed();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(heading.textContent, 'Hello again.');
 });
 
 test('it is ready to take calls as soon as it is installed', async () => {
