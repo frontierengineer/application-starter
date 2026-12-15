@@ -1,0 +1,28 @@
+{
+  "id": "github.com/frontierengineer/application-starter",
+  "title": "Starter",
+  "color": "#3b82f6",
+  "description": "One panel, one action and one method: a whole Application, small enough to read in a minute and yours to change.",
+  "surface": {
+    "panels": [{
+      "id": "main",
+      "title": "Starter",
+      "icon": [{ "d": "M4 4h16v16H4z", "kind": "outline" }],
+      "minWidth": 240,
+      "minHeight": 160
+    }],
+    "actions": [{
+      "id": "say-hello",
+      "title": "Say hello",
+      "description": "Keeps a new greeting in the store and brings its panel forward."
+    }]
+  },
+  "host": {
+    "methods": [{
+      "id": "greeting",
+      "title": "Greeting",
+      "description": "Takes no input. Answers { text: string }, the greeting the store holds, or the first one."
+    }],
+    "setupCheck": {}
+  }
+}
