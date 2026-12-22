@@ -7,7 +7,7 @@
     "panels": [{
       "id": "main",
       "title": "Starter",
-      "description": "Says hello",
+      "description": "Says hello.",
       "icon": [{ "d": "M4 4h16v16H4z", "kind": "outline" }],
       "minWidth": 240,
       "minHeight": 160
@@ -21,7 +21,7 @@
     "actions": [{
       "id": "say-hello",
       "title": "Say hello",
-      "description": "Keeps a new greeting in the store. Every panel that shows it changes at once."
+      "description": "Keeps a new greeting in the store, and every panel that shows it changes at once."
     }]
   },
   "host": {
