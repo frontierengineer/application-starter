@@ -13,7 +13,11 @@ export const registration = {
           // Just after a reload the host part may still be starting, so it is asked again.
           if (!greeting.ok && greeting.unavailable) setTimeout(show, 1_000);
         };
-        context.store.watch('greeting', show);
+        // What is kept while a connection is down is not told, so a watch lost that way is opened and read again.
+        const watch = (): void => context.store.watch('greeting', show).onLost?.((lost) => {
+          if (lost.retriable) setTimeout(() => { watch(); void show(); }, 2_000);
+        });
+        watch();
         await show();
       },
     },

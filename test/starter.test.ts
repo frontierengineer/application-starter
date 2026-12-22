@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import type { ActionContext, Contributions, MethodCallContext, OpenRequest, PanelContext } from '../../application';
+import type { ActionContext, Contributions, Failure, MethodCallContext, OpenRequest, PanelContext } from '../../application';
 import { registration as host } from '../host.ts';
 import { registration as surface } from '../surface.ts';
 
@@ -60,7 +60,7 @@ test('the panel asks again while the host part is starting, and shows a new gree
   const context = {
     applicationId: contributions.id,
     methods: { call: async () => answers.shift() },
-    store: { watch: (_key: string, heard: () => void) => { changed = heard; } },
+    store: { watch: (_key: string, heard: () => void) => { changed = heard; return { unsubscribe() {} }; } },
   } as unknown as PanelContext;
   await surface.panels.main.mount(context);
   assert.equal(heading.textContent, 'Starter is not ready.');
@@ -69,6 +69,26 @@ test('the panel asks again while the host part is starting, and shows a new gree
   changed();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(heading.textContent, 'Hello again.');
+});
+
+test('a watch lost as a connection dropped is opened again two seconds on, and the greeting kept meanwhile is shown; one lost for good is left', async () => {
+  const heading = { textContent: '' };
+  Object.assign(globalThis, { document: { createElement: () => heading, body: { style: {}, append: () => undefined } } });
+  const answers: unknown[] = [{ ok: true, value: { text: 'Hello.' } }, { ok: true, value: { text: 'Hello again.' } }];
+  const lost: ((failure: Failure) => void)[] = [];
+  const context = {
+    applicationId: contributions.id,
+    methods: { call: async () => answers.shift() },
+    store: { watch: () => ({ unsubscribe() {}, onLost: (handler: (failure: Failure) => void) => { lost.push(handler); } }) },
+  } as unknown as PanelContext;
+  await surface.panels.main.mount(context);
+  assert.deepEqual([heading.textContent, lost.length], ['Hello.', 1]);
+  lost[0]?.({ ok: false, message: 'The connection dropped.', retriable: true });
+  await new Promise((resolve) => setTimeout(resolve, 2_100));
+  assert.deepEqual([heading.textContent, lost.length], ['Hello again.', 2]);
+  lost[1]?.({ ok: false, message: 'The key is not one.', retriable: false });
+  await new Promise((resolve) => setTimeout(resolve, 2_100));
+  assert.equal(lost.length, 2);
 });
 
 test('it is ready to take calls as soon as it is installed', async () => {
